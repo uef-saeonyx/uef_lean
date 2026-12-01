@@ -8132,41 +8132,25 @@ theorem statement_instance (C V poly : ℝ) (np : V ≤ poly) (h : max 0 (C - V)
     C ≤ V ∧ V ≤ poly ∧ C ≤ poly :=
   ⟨(residual1_eq_zero_iff C V).mp h, np, ((residual1_eq_zero_iff C V).mp h).trans np⟩
 
-/-- A deterministic procedure on inputs X: its answer and its number of steps. -/
-structure Procedure (X : Type*) where
-  /-- the answer -/
-  run : X → Bool
-  /-- the number of steps -/
-  steps : X → ℕ
+/-- P: the languages L ⊆ X whose membership is decided by a Turing machine (MIT 18.404J) that
+    halts in a number of steps bounded by a polynomial in the length of the encoded input. -/
+def classP {X : Type} (ea : Computability.FinEncoding X) : Set (Set X) :=
+  {L | ∃ f : X → Bool, (∀ x, f x = true ↔ x ∈ L) ∧
+    Nonempty (Turing.TM2ComputableInPolyTime ea Computability.finEncodingBoolBool f)}
 
-/-- P: the languages L ⊆ X decided by a deterministic procedure whose number of steps is bounded by
-    a polynomial in the input size. -/
-def classP {X : Type*} (size : X → ℕ) : Set (Set X) :=
-  {L | ∃ A : Procedure X, ∃ q : Polynomial ℕ, (∀ x, A.steps x ≤ q.eval (size x)) ∧
-    ∀ x, A.run x = true ↔ x ∈ L}
+/-- NP (l. 7237): the languages with a verifier V(x, w), decided by a Turing machine in polynomial
+    time, which accepts for some witness w of size at most p(n), n = |x|, exactly when x ∈ L. -/
+def classNP {X W : Type} (ea : Computability.FinEncoding X) (ep : Computability.FinEncoding (X × W))
+    (wsize : W → ℕ) : Set (Set X) :=
+  {L | ∃ V : X × W → Bool, Nonempty (Turing.TM2ComputableInPolyTime ep Computability.finEncodingBoolBool V) ∧
+    ∃ p : Polynomial ℕ, ∀ x, x ∈ L ↔ ∃ w, wsize w ≤ p.eval (ea.encode x).length ∧ V (x, w) = true}
 
-/-- NP (l. 7237): the languages with a verifier V(x, w) whose run time is bounded by a polynomial
-    p(n), n = |x|, and which accepts for some witness w of size at most p(n) exactly when x ∈ L. -/
-def classNP {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) : Set (Set X) :=
-  {L | ∃ V : Procedure (X × W), ∃ p : Polynomial ℕ, (∀ x w, V.steps (x, w) ≤ p.eval (size x)) ∧
-    ∀ x, x ∈ L ↔ ∃ w, wsize w ≤ p.eval (size x) ∧ V.run (x, w) = true}
-
-/-- ll. 7421–7422 — P ⊆ NP: a deterministic polynomial-time decider is a verifier that ignores its
-    witness. -/
-theorem P_sub_NP {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) (w₀ : W) (h₀ : wsize w₀ = 0) :
-    classP size ⊆ classNP size wsize := by
-  rintro L ⟨A, q, hq, hA⟩
-  refine ⟨⟨fun xw => A.run xw.1, fun xw => A.steps xw.1⟩, q, fun x _ => hq x, fun x => ?_⟩
-  constructor
-  · intro hx
-    exact ⟨w₀, by rw [h₀]; exact Nat.zero_le _, (hA x).mpr hx⟩
-  · rintro ⟨w, -, hw⟩
-    exact (hA x).mp hw
-
-/-- ll. 7219, 7420–7422 — NP ⊆ P, and P ⊆ NP always, so P = NP. -/
-theorem P_eq_NP_of {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) (w₀ : W) (h₀ : wsize w₀ = 0)
-    (h : classNP size wsize ⊆ classP size) : classP size = classNP size wsize :=
-  Set.Subset.antisymm (P_sub_NP size wsize w₀ h₀) h
+/-- ll. 7420–7422 — NP ⊆ P and P ⊆ NP give P = NP. -/
+theorem P_eq_NP_of {X W : Type} (ea : Computability.FinEncoding X)
+    (ep : Computability.FinEncoding (X × W)) (wsize : W → ℕ)
+    (h₁ : classP ea ⊆ classNP ea ep wsize) (h₂ : classNP ea ep wsize ⊆ classP ea) :
+    classP ea = classNP ea ep wsize :=
+  Set.Subset.antisymm h₁ h₂
 
 /-! ## 25.1 Preamble (ll. 7222–7235)
 
@@ -8672,42 +8656,6 @@ theorem theorem_xi1_4_runtime (c1 c2 c3 c4 K p : ℝ) (h1 : 0 ≤ c1) (h2 : 0 �
     c1 * p + c2 * p + K * p * (c3 * p) + c4 * p ≤ (c1 + c2 + K * c3 + c4) * p ^ 2 :=
   runtime c1 c2 c3 c4 K p h1 h2 h4 hp
 
-/-- ll. 7397–7422 — Theorem ξ₁.4: P = NP under Ξ = 0 [M]. Let L ∈ NP with verifier V running in
-    time p(n). Steps (1)–(3) produce a vertex w*(x) in at most c·p(n)² steps (the run time above);
-    the UEF input [M] of step (2), ll. 7403–7408, is that on a yes-instance ξ₁ = 0 places the start
-    in the basin of an accepting witness, so Theorem ξ₁.3 and Lemma ξ₁.2(c) return an accepted
-    witness (l. 7416–7418). Step (4) simulates V(x, w*). Then A accepts exactly when x ∈ L
-    (ll. 7416–7419), in polynomial time: L ∈ P. -/
-theorem theorem_xi1_4 {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) (L : Set X)
-    (V : Procedure (X × W)) (p : Polynomial ℕ) (hV : ∀ x w, V.steps (x, w) ≤ p.eval (size x))
-    (hL : ∀ x, x ∈ L ↔ ∃ w, wsize w ≤ p.eval (size x) ∧ V.run (x, w) = true)
-    (wstar : X → W) (cost : X → ℕ) (c : ℕ)
-    (l7413 : ∀ x, cost x ≤ c * p.eval (size x) ^ 2)
-    (l7409 : ∀ x, wsize (wstar x) ≤ p.eval (size x))
-    (l7403_l7408 : ∀ x, x ∈ L → V.run (x, wstar x) = true) :
-    L ∈ classP size := by
-  refine ⟨⟨fun x => V.run (x, wstar x), fun x => cost x + V.steps (x, wstar x)⟩,
-    Polynomial.C c * p ^ 2 + p, fun x => ?_, fun x => ?_⟩
-  · simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow]
-    exact Nat.add_le_add (l7413 x) (hV x (wstar x))
-  · exact ⟨fun h => (hL x).mpr ⟨wstar x, l7409 x, h⟩, l7403_l7408 x⟩
-
-/-- ll. 7420–7422 — L was an arbitrary NP language, so NP ⊆ P; P ⊆ NP always; therefore P = NP.
-    The hypothesis is the UEF input [M] of Theorem ξ₁.4, step (2) with steps (1) and (3)
-    (ll. 7401–7413), for every NP language: a vertex w*(x) of the witness hypercube produced in
-    O(p(n)²) steps, accepted by V on every yes-instance. -/
-theorem P_eq_NP_under_M {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) (w₀ : W) (h₀ : wsize w₀ = 0)
-    (M : ∀ (L : Set X) (V : Procedure (X × W)) (p : Polynomial ℕ),
-      (∀ x w, V.steps (x, w) ≤ p.eval (size x)) →
-      (∀ x, x ∈ L ↔ ∃ w, wsize w ≤ p.eval (size x) ∧ V.run (x, w) = true) →
-      ∃ (wstar : X → W) (cost : X → ℕ) (c : ℕ), (∀ x, cost x ≤ c * p.eval (size x) ^ 2) ∧
-        (∀ x, wsize (wstar x) ≤ p.eval (size x)) ∧ ∀ x, x ∈ L → V.run (x, wstar x) = true) :
-    classP size = classNP size wsize := by
-  refine P_eq_NP_of size wsize w₀ h₀ fun L hL => ?_
-  obtain ⟨V, p, hV, hLV⟩ := hL
-  obtain ⟨wstar, cost, c, h1, h2, h3⟩ := M L V p hV hLV
-  exact theorem_xi1_4 size wsize L V p hV hLV wstar cost c h1 h2 h3
-
 /-! ## 25.6 The explicit complexity functional and the closed bridge (ll. 7423–7447) -/
 
 /-- ll. 7427–7438 — the complete embedding chain: (1) encode: Config(V) → ℝᵏ and (2) Θ into I(M)
@@ -8741,17 +8689,6 @@ theorem item_3_4 (p : ℕ) (hp : 0 < p) (c : ℝ) :
 theorem item_8 (e e' g2 μ L : ℝ) (hL : 0 < L) (step : e' ≤ e - 1 / (2 * L) * g2)
     (dom : 2 * μ * e ≤ g2) : e' ≤ (1 - μ / L) * e :=
   contraction e e' g2 μ L hL step dom
-
-/-- ll. 7474–7478 — item 9: under the UEF input [M] every L in NP is decided in O(p(n)²): NP ⊆ P;
-    P ⊆ NP always; P = NP. -/
-theorem item_9 {X W : Type*} (size : X → ℕ) (wsize : W → ℕ) (w₀ : W) (h₀ : wsize w₀ = 0)
-    (M : ∀ (L : Set X) (V : Procedure (X × W)) (p : Polynomial ℕ),
-      (∀ x w, V.steps (x, w) ≤ p.eval (size x)) →
-      (∀ x, x ∈ L ↔ ∃ w, wsize w ≤ p.eval (size x) ∧ V.run (x, w) = true) →
-      ∃ (wstar : X → W) (cost : X → ℕ) (c : ℕ), (∀ x, cost x ≤ c * p.eval (size x) ^ 2) ∧
-        (∀ x, wsize (wstar x) ≤ p.eval (size x)) ∧ ∀ x, x ∈ L → V.run (x, wstar x) = true) :
-    classP size ⊆ classNP size wsize ∧ classP size = classNP size wsize :=
-  ⟨P_sub_NP size wsize w₀ h₀, P_eq_NP_under_M size wsize w₀ h₀ M⟩
 
 end UEF.Ch25
 
@@ -10931,18 +10868,24 @@ theorem global_defect (m : Global.DefectMeasure) (Ξ : Global.Defects) :
 theorem zero_max (m : Global.DefectMeasure) (Ξ : Global.Defects) : m.Fstar Ξ = 0 ↔ Ξ = 0 :=
   Global.lemma5 m Ξ
 
-theorem not_invariant (G : K7.Flow) (Near : K7.Defects → Prop) (hL : K7.Locked G Near)
-    (hR : K7.AtRest G) {Ξ : K7.Defects} (hN : Near Ξ) (h : K7.NonNeg Ξ) (i : Fin 7)
-    (hi : Ξ i = 0) (open_j : ∃ j, 0 < Ξ j) : ¬ K7.Certifiable G i Ξ := by
-  intro hc
-  obtain ⟨j, hj⟩ := open_j
-  have := ((K7.certifiable_iff G Near hL hR hN h i).mp hc) j
-  omega
+def Solve (m : Global.DefectMeasure) (i : Fin 7) (Ξ : Global.Defects) : Prop :=
+  Ξ i = 0 ∧ m.Fstar Ξ = 0
 
-theorem solve (G : K7.Flow) (Near : K7.Defects → Prop) (hL : K7.Locked G Near) (hR : K7.AtRest G)
-    {Ξ : K7.Defects} (hN : Near Ξ) (h : K7.NonNeg Ξ) (i : Fin 7) :
-    (K7.Solve G i Ξ ↔ K7.SolveAll G Ξ) ∧ (K7.SolveAll G Ξ ↔ K7.Zero Ξ) :=
-  K7.theorem6 G Near hL hR hN h i
+def SolveAll (m : Global.DefectMeasure) (Ξ : Global.Defects) : Prop := ∀ i, Solve m i Ξ
+
+theorem lock (m : Global.DefectMeasure) (Ξ : Global.Defects) (i : Fin 7) (hi : Ξ i = 0)
+    (open_j : ∃ j, 0 < Ξ j) : ¬ Solve m i Ξ := by
+  rintro ⟨-, h⟩
+  obtain ⟨j, hj⟩ := open_j
+  have := congrFun ((Global.lemma5 m Ξ).mp h) j
+  rw [this] at hj
+  exact lt_irrefl _ hj
+
+theorem solve (m : Global.DefectMeasure) (Ξ : Global.Defects) (i : Fin 7) :
+    (Solve m i Ξ ↔ SolveAll m Ξ) ∧ (SolveAll m Ξ ↔ Ξ = 0) := by
+  have toZero : Solve m i Ξ → Ξ = 0 := fun h => (Global.lemma5 m Ξ).mp h.2
+  have ofZero : Ξ = 0 → SolveAll m Ξ := fun h j => ⟨by rw [h]; rfl, (Global.lemma5 m Ξ).mpr h⟩
+  exact ⟨⟨fun h => ofZero (toZero h), fun h => h i⟩, ⟨fun h => toZero (h i), ofZero⟩⟩
 
 section Transport
 variable {r : ℕ}
@@ -11009,10 +10952,8 @@ theorem equal_channels (Ξ : Fin 7 → ℝ) (σ : Equiv.Perm (Fin 7)) :
     Reals.VK (Ξ ∘ σ) = Reals.VK Ξ :=
   Equiv.sum_comp σ (fun i => Ξ i ^ 2)
 
-theorem one_open : (fun j : Fin 7 => if j = 1 then (1 : ℝ) else 0) ≠ 0 := by
-  intro h
-  have := congrFun h 1
-  simp at this
+theorem one_open (m : Global.DefectMeasure) : m.Fstar (Pi.single 1 1) ≠ 0 :=
+  Global.one_open_does_not_certify m
 
 /-! ## V. Exact four-dimensional reductions -/
 
@@ -11160,6 +11101,456 @@ theorem complete_result {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpac
       (Roots.roots history start PD).2.2, Gauss.A4 Sc hS conserved⟩,
     Global.global_closure ℰ, (R3 L).1, (R3 L).2, (R4 L).1, (R5 L).1⟩
 
+section SameTheorems
+variable {S : Type u} {R : Rule S → Prop} {E : Stmts S} (L : Ledger R E)
+
+theorem same_theorems : ∀ φ, Th R E φ ↔ Th R L.U φ :=
+  fun _ => ⟨fun d => substitute R (R2 L) d, fun d => substitute R (R1 L) d⟩
+
+theorem same_fixed (X : Stmts S) : ∀ φ, Th R (Th R X) φ ↔ Th R X φ :=
+  fun _ => ⟨fun d => substitute R (fun _ h => h) d, fun d => E29 R (Th R X) _ d⟩
+
+def TheoryOf (T : Stmts S) : Prop := ∀ φ, T φ ↔ Th R T φ
+
+def ReciprocalWith (E T : Stmts S) : Prop := TheoryOf (R := R) T ∧ Proves R E T ∧ Proves R T E
+
+theorem th_reciprocal : ReciprocalWith (R := R) E (Th R E) :=
+  ⟨fun φ => (same_fixed E φ).symm, fun _ h => h, fun _ he => E29 R (Th R E) _ (E29 R E _ he)⟩
+
+theorem only_reciprocal {T : Stmts S} (h : ReciprocalWith (R := R) E T) : ∀ φ, T φ ↔ Th R E φ :=
+  fun φ => ⟨fun hT => h.2.1 φ hT, fun d => (h.1 φ).mpr (substitute R h.2.2 d)⟩
+
+theorem forward_reverse : Proves R E L.U ∧ Proves R L.U E := ⟨R1 L, R2 L⟩
+
+theorem fixed_point_same : ∀ φ, Th R (Th R L.U) φ ↔ Th R E φ :=
+  fun φ => (same_fixed L.U φ).trans (same_theorems L φ).symm
+
+theorem uniqueness_same :
+    ReciprocalWith (R := R) E (Th R E) ∧
+      ∀ T, ReciprocalWith (R := R) E T → ∀ φ, T φ ↔ Th R E φ :=
+  ⟨th_reciprocal, fun _ h => only_reciprocal h⟩
+
+theorem rigidity_same {T' : Stmts S} (hT : TheoryOf (R := R) T')
+    (hne : ¬ ∀ φ, T' φ ↔ Th R E φ) : ¬ (Proves R E T' ∧ Proves R T' E) :=
+  fun ⟨h₁, h₂⟩ => hne (only_reciprocal ⟨hT, h₁, h₂⟩)
+
+theorem reciprocal_existence :
+    Proves R E L.U ∧ Proves R L.U E ∧ (∀ φ, Th R E φ ↔ Th R L.U φ) ∧
+      (∀ φ, Th R (Th R L.U) φ ↔ Th R L.U φ) ∧ ReciprocalWith (R := R) E (Th R E) ∧
+      ∀ T, ReciprocalWith (R := R) E T → ∀ φ, T φ ↔ Th R E φ :=
+  ⟨R1 L, R2 L, same_theorems L, same_fixed L.U, th_reciprocal, fun _ h => only_reciprocal h⟩
+
+end SameTheorems
+
+section Thesis
+variable {V : Type u}
+
+theorem thesis_SD (Γ : Set (SL V)) (P : SL V) : SD Γ (SL.neg (SL.and P (SL.neg P))) :=
+  SD.negI (Q := P) (SD.andE₁ (SD.reit (Set.mem_insert _ _)))
+    (SD.andE₂ (SD.reit (Set.mem_insert _ _)))
+
+theorem excluded_middle_SD (Γ : Set (SL V)) (P : SL V) : SD Γ (SL.or P (SL.neg P)) :=
+  SD.negE (Q := SL.or P (SL.neg P))
+    (SD.orI₂ (SD.negI (Q := SL.or P (SL.neg P))
+      (SD.orI₁ (SD.reit (Set.mem_insert _ _)))
+      (SD.reit (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))))
+    (SD.reit (Set.mem_insert _ _))
+
+theorem thesis_is_excluded_middle (P : SL V) :
+    SDEquiv (SL.neg (SL.and P (SL.neg P))) (SL.or P (SL.neg P)) :=
+  ⟨excluded_middle_SD _ P, thesis_SD _ P⟩
+
+end Thesis
+
 end UEF.Record
 
 end M_Record
+
+section M_Exact
+
+namespace UEF.Exact
+
+/-! ## Exact numbers -/
+
+/-- q = num / (den + 1). -/
+structure Q where
+  num : Int
+  den : Nat
+deriving DecidableEq
+
+namespace Q
+
+def eq (x y : Q) : Prop := x.num * ((y.den + 1 : Nat) : Int) = y.num * ((x.den + 1 : Nat) : Int)
+
+instance (x y : Q) : Decidable (eq x y) := Int.decEq _ _
+
+def ofInt (n : Int) : Q := ⟨n, 0⟩
+
+def frac (n : Int) (d : Nat) : Q := ⟨n, d - 1⟩
+
+def add (x y : Q) : Q :=
+  ⟨x.num * ((y.den + 1 : Nat) : Int) + y.num * ((x.den + 1 : Nat) : Int), (x.den + 1) * (y.den + 1) - 1⟩
+
+def neg (x : Q) : Q := ⟨-x.num, x.den⟩
+
+def sub (x y : Q) : Q := add x (neg y)
+
+def mul (x y : Q) : Q := ⟨x.num * y.num, (x.den + 1) * (y.den + 1) - 1⟩
+
+def inv (x : Q) : Q := ⟨((x.den + 1 : Nat) : Int) * x.num.sign, x.num.natAbs - 1⟩
+
+def div (x y : Q) : Q := mul x (inv y)
+
+end Q
+
+/-- a + b√k with a, b exact rationals. -/
+structure Ext (k : Int) where
+  a : Q
+  b : Q
+
+namespace Ext
+
+variable {k : Int}
+
+def eq (x y : Ext k) : Prop := Q.eq x.a y.a ∧ Q.eq x.b y.b
+
+instance (x y : Ext k) : Decidable (eq x y) := instDecidableAnd
+
+def ofQ (q : Q) : Ext k := ⟨q, Q.ofInt 0⟩
+
+def add (x y : Ext k) : Ext k := ⟨Q.add x.a y.a, Q.add x.b y.b⟩
+
+def sub (x y : Ext k) : Ext k := ⟨Q.sub x.a y.a, Q.sub x.b y.b⟩
+
+def mul (x y : Ext k) : Ext k :=
+  ⟨Q.add (Q.mul x.a y.a) (Q.mul (Q.ofInt k) (Q.mul x.b y.b)), Q.add (Q.mul x.a y.b) (Q.mul x.b y.a)⟩
+
+end Ext
+
+/-! ## The golden ratio, exactly, in ℚ(√5) -/
+
+/-- φ⁻¹ = (√5 − 1)/2. -/
+def invPhi : Ext 5 := ⟨Q.frac (-1) 2, Q.frac 1 2⟩
+
+/-- φ = (1 + √5)/2. -/
+def phi : Ext 5 := ⟨Q.frac 1 2, Q.frac 1 2⟩
+
+def one : Ext 5 := Ext.ofQ (Q.ofInt 1)
+def zero : Ext 5 := Ext.ofQ (Q.ofInt 0)
+
+theorem sqrt5_sq : Ext.eq (Ext.mul (⟨Q.ofInt 0, Q.ofInt 1⟩ : Ext 5) ⟨Q.ofInt 0, Q.ofInt 1⟩)
+    (Ext.ofQ (Q.ofInt 5)) := by decide
+
+theorem phi_invPhi : Ext.eq (Ext.mul phi invPhi) one := by decide
+
+theorem invPhi_quadratic :
+    Ext.eq (Ext.sub (Ext.add (Ext.mul invPhi invPhi) invPhi) one) zero := by decide
+
+theorem invPhi_self_similar : Ext.eq (Ext.mul invPhi invPhi) (Ext.sub one invPhi) := by decide
+
+theorem invPhi_continued : Ext.eq (Ext.mul invPhi (Ext.add one invPhi)) one := by decide
+
+theorem phi_quadratic : Ext.eq (Ext.mul phi phi) (Ext.add phi one) := by decide
+
+theorem phi_minus_invPhi : Ext.eq (Ext.sub phi invPhi) one := by decide
+
+/-! ## The K7 lock, exactly -/
+
+/-- An exact nonnegative defect: num / (den + 1). -/
+structure D where
+  num : Nat
+  den : Nat
+
+namespace D
+
+def zero : D := ⟨0, 0⟩
+
+def IsZero (x : D) : Prop := x.num = 0
+
+def le (x y : D) : Prop := x.num * (y.den + 1) ≤ y.num * (x.den + 1)
+
+instance (x y : D) : Decidable (le x y) := Nat.decLe _ _
+
+def lt (x y : D) : Prop := ¬ le y x
+
+def max (x y : D) : D := if x.num * (y.den + 1) ≤ y.num * (x.den + 1) then y else x
+
+end D
+
+theorem mul_succ_eq_zero {a b : Nat} (h : a * (b + 1) = 0) : a = 0 :=
+  match a, h with
+  | 0, _ => rfl
+  | _ + 1, h => Nat.noConfusion h
+
+theorem zero_le_any (x y : D) (hx : D.IsZero x) : D.le x y := by
+  unfold D.le
+  rw [hx, Nat.zero_mul]
+  exact Nat.zero_le _
+
+theorem max_zero_left {x y : D} (h : D.IsZero (D.max x y)) : D.IsZero x := by
+  unfold D.max at h
+  by_cases hle : x.num * (y.den + 1) ≤ y.num * (x.den + 1)
+  · rw [if_pos hle] at h
+    unfold D.IsZero at h ⊢
+    rw [h, Nat.zero_mul] at hle
+    exact mul_succ_eq_zero (Nat.eq_zero_of_le_zero hle)
+  · rw [if_neg hle] at h
+    exact h
+
+theorem max_zero_right {x y : D} (h : D.IsZero (D.max x y)) : D.IsZero y := by
+  unfold D.max at h
+  by_cases hle : x.num * (y.den + 1) ≤ y.num * (x.den + 1)
+  · rw [if_pos hle] at h
+    exact h
+  · rw [if_neg hle] at h
+    exact absurd (zero_le_any x y h) hle
+
+theorem max_of_zero {x y : D} (hx : D.IsZero x) (hy : D.IsZero y) : D.IsZero (D.max x y) := by
+  unfold D.max
+  by_cases hle : x.num * (y.den + 1) ≤ y.num * (x.den + 1)
+  · rw [if_pos hle]; exact hy
+  · rw [if_neg hle]; exact hx
+
+theorem fin7 {P : Fin 7 → Prop} (h0 : P ⟨0, by decide⟩) (h1 : P ⟨1, by decide⟩)
+    (h2 : P ⟨2, by decide⟩) (h3 : P ⟨3, by decide⟩) (h4 : P ⟨4, by decide⟩)
+    (h5 : P ⟨5, by decide⟩) (h6 : P ⟨6, by decide⟩) : ∀ i, P i
+  | ⟨0, _⟩ => h0 | ⟨1, _⟩ => h1 | ⟨2, _⟩ => h2 | ⟨3, _⟩ => h3
+  | ⟨4, _⟩ => h4 | ⟨5, _⟩ => h5 | ⟨6, _⟩ => h6
+  | ⟨n + 7, h⟩ => absurd (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ
+      (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ
+      (Nat.le_of_succ_le_succ h))))))) (Nat.not_succ_le_zero n)
+
+/-- The defect vector Ξ = (ξ₁, …, ξ₇). -/
+abbrev Defects := Fin 7 → D
+
+def i0 : Fin 7 := ⟨0, by decide⟩
+def i1 : Fin 7 := ⟨1, by decide⟩
+def i2 : Fin 7 := ⟨2, by decide⟩
+def i3 : Fin 7 := ⟨3, by decide⟩
+def i4 : Fin 7 := ⟨4, by decide⟩
+def i5 : Fin 7 := ⟨5, by decide⟩
+def i6 : Fin 7 := ⟨6, by decide⟩
+
+/-- Ξ = 0: every ξᵢ = 0. -/
+def Zero (Ξ : Defects) : Prop := ∀ i, D.IsZero (Ξ i)
+
+/-- Fᵢ = gᵢ(ξᵢ), gᵢ(0) = 0, gᵢ strictly increasing. -/
+structure Measure where
+  g : Fin 7 → D → D
+  at_zero : ∀ i x, D.IsZero x → D.IsZero (g i x)
+  strict : ∀ i x y, D.lt x y → D.lt (g i x) (g i y)
+
+/-- F* = max(F₁, …, F₇). -/
+def Fstar (m : Measure) (Ξ : Defects) : D :=
+  D.max (m.g i0 (Ξ i0)) (D.max (m.g i1 (Ξ i1)) (D.max (m.g i2 (Ξ i2)) (D.max (m.g i3 (Ξ i3))
+    (D.max (m.g i4 (Ξ i4)) (D.max (m.g i5 (Ξ i5)) (m.g i6 (Ξ i6)))))))
+
+theorem g_zero_iff (m : Measure) (i : Fin 7) (x : D) : D.IsZero (m.g i x) ↔ D.IsZero x := by
+  refine ⟨fun h => ?_, m.at_zero i x⟩
+  unfold D.IsZero
+  match hx : x.num with
+  | 0 => rfl
+  | n + 1 =>
+    have hlt : D.lt D.zero x := by
+      unfold D.lt D.le D.zero
+      rw [hx]
+      intro hle
+      exact Nat.not_succ_le_zero _ (Nat.le_trans (Nat.le_trans
+        (Nat.le_of_eq (Nat.mul_one (n + 1)).symm) (Nat.mul_le_mul_left (n + 1)
+          (Nat.succ_le_succ (Nat.zero_le 0)))) (Nat.le_trans hle (Nat.le_of_eq (Nat.zero_mul _))))
+    exact absurd (zero_le_any _ _ h) (m.strict i D.zero x hlt)
+
+/-- Lemma 5 — F* = 0 if and only if every ξᵢ = 0. -/
+theorem lemma5 (m : Measure) (Ξ : Defects) : D.IsZero (Fstar m Ξ) ↔ Zero Ξ := by
+  constructor
+  · intro h
+    have z0 := max_zero_left h
+    have r0 := max_zero_right h
+    have z1 := max_zero_left r0
+    have r1 := max_zero_right r0
+    have z2 := max_zero_left r1
+    have r2 := max_zero_right r1
+    have z3 := max_zero_left r2
+    have r3 := max_zero_right r2
+    have z4 := max_zero_left r3
+    have r4 := max_zero_right r3
+    have z5 := max_zero_left r4
+    have z6 := max_zero_right r4
+    exact fin7 ((g_zero_iff m _ _).mp z0) ((g_zero_iff m _ _).mp z1) ((g_zero_iff m _ _).mp z2)
+      ((g_zero_iff m _ _).mp z3) ((g_zero_iff m _ _).mp z4) ((g_zero_iff m _ _).mp z5)
+      ((g_zero_iff m _ _).mp z6)
+  · intro h
+    have f := fun i => m.at_zero i (Ξ i) (h i)
+    exact max_of_zero (f i0) (max_of_zero (f i1) (max_of_zero (f i2) (max_of_zero (f i3)
+      (max_of_zero (f i4) (max_of_zero (f i5) (f i6))))))
+
+/-- Channel i is solved: ξᵢ = 0 and F* = 0. -/
+def Solve (m : Measure) (i : Fin 7) (Ξ : Defects) : Prop := D.IsZero (Ξ i) ∧ D.IsZero (Fstar m Ξ)
+
+def SolveAll (m : Measure) (Ξ : Defects) : Prop := ∀ i, Solve m i Ξ
+
+/-- Solve(i) ⇔ Solve(all) ⇔ Ξ = 0. -/
+theorem solve (m : Measure) (Ξ : Defects) (i : Fin 7) :
+    (Solve m i Ξ ↔ SolveAll m Ξ) ∧ (SolveAll m Ξ ↔ Zero Ξ) := by
+  have toZero : Solve m i Ξ → Zero Ξ := fun h => (lemma5 m Ξ).mp h.2
+  have ofZero : Zero Ξ → SolveAll m Ξ := fun h j => ⟨h j, (lemma5 m Ξ).mpr h⟩
+  exact ⟨⟨fun h => ofZero (toZero h), fun h => h i⟩, ⟨fun h => toZero (h i), ofZero⟩⟩
+
+/-- The lock: ξᵢ = 0 with some ξⱼ ≠ 0 leaves channel i unsolved. -/
+theorem lock (m : Measure) (Ξ : Defects) (i j : Fin 7) (hj : ¬ D.IsZero (Ξ j)) : ¬ Solve m i Ξ :=
+  fun h => hj ((lemma5 m Ξ).mp h.2 j)
+
+/-- The defect (0, 1, 0, 0, 0, 0, 0): one open channel, none solved. -/
+def oneOpen : Defects := fun i => if i.val = 1 then ⟨1, 0⟩ else D.zero
+
+theorem one_open (m : Measure) (i : Fin 7) : ¬ Solve m i oneOpen :=
+  lock m oneOpen i i1 (fun h => Nat.noConfusion h)
+
+/-! ## VK = Σ ξᵢ², exactly -/
+
+def sq (x : D) : Nat := x.num * x.num
+
+def VK (Ξ : Defects) : Nat :=
+  sq (Ξ i0) + sq (Ξ i1) + sq (Ξ i2) + sq (Ξ i3) + sq (Ξ i4) + sq (Ξ i5) + sq (Ξ i6)
+
+theorem add_eq_zero_left {a b : Nat} (h : a + b = 0) : a = 0 :=
+  match a, b, h with
+  | 0, 0, _ => rfl
+  | _ + 1, 0, h => Nat.noConfusion h
+  | _, _ + 1, h => Nat.noConfusion h
+
+theorem add_eq_zero_right {a b : Nat} (h : a + b = 0) : b = 0 :=
+  match a, b, h with
+  | _, 0, _ => rfl
+  | _, _ + 1, h => Nat.noConfusion h
+
+theorem sq_eq_zero {x : D} (h : sq x = 0) : D.IsZero x := by
+  unfold sq at h
+  unfold D.IsZero
+  cases hx : x.num with
+  | zero => rfl
+  | succ n =>
+    rw [hx] at h
+    exact Nat.noConfusion h
+
+theorem VK_zero_iff (Ξ : Defects) : VK Ξ = 0 ↔ Zero Ξ := by
+  constructor
+  · intro h
+    unfold VK at h
+    have l1 := add_eq_zero_left h
+    have l2 := add_eq_zero_left l1
+    have l3 := add_eq_zero_left l2
+    have l4 := add_eq_zero_left l3
+    have l5 := add_eq_zero_left l4
+    exact fin7 (sq_eq_zero (add_eq_zero_left l5)) (sq_eq_zero (add_eq_zero_right l5))
+      (sq_eq_zero (add_eq_zero_right l4)) (sq_eq_zero (add_eq_zero_right l3))
+      (sq_eq_zero (add_eq_zero_right l2)) (sq_eq_zero (add_eq_zero_right l1))
+      (sq_eq_zero (add_eq_zero_right h))
+  · intro h
+    unfold VK sq
+    rw [h i0, h i1, h i2, h i3, h i4, h i5, h i6]
+
+/-! ## The transport product, exactly -/
+
+theorem mul_eq_one {a b : Nat} (h : a * b = 1) : a = 1 ∧ b = 1 :=
+  match a, b, h with
+  | 0, _, h => absurd (Nat.zero_mul _ ▸ h) (fun h => Nat.noConfusion h)
+  | 1, 1, _ => ⟨rfl, rfl⟩
+  | 1, 0, h => Nat.noConfusion h
+  | 1, b + 2, h => by rw [Nat.one_mul] at h; exact Nat.noConfusion (Nat.succ.inj h)
+  | _ + 2, 0, h => Nat.noConfusion h
+  | a + 2, b + 1, h => by
+      rw [Nat.mul_succ] at h
+      exact absurd h (fun h' => Nat.noConfusion (Nat.succ.inj (h'.symm.trans (Nat.add_succ _ _))
+        |>.symm.trans rfl))
+
+
+/-! ## The numbers -/
+
+theorem F1 : Q.eq (Q.frac (-4000) 1000) (Q.ofInt (-4)) ∧ (6 : Int) - 2 = 4 := by decide
+
+theorem F2 : Ext.eq (Ext.mul (⟨Q.ofInt 0, Q.frac 313 5⟩ : Ext 2) ⟨Q.ofInt 0, Q.ofInt 1⟩)
+    (Ext.ofQ (Q.frac 12520 100)) := by decide
+
+theorem F3 : Q.eq (Q.div (Q.frac 23129 100000) (Q.sub (Q.ofInt 1) (Q.frac 23129 100000))) (Q.frac 23129 76871) := by
+  decide
+
+theorem F4 : Q.eq (Q.div (Q.sub (Q.ofInt 1) (Q.frac 14 89)) (Q.frac 14 89)) (Q.frac 75 14) ∧
+    Q.eq (Q.div (Q.frac 120 1000) (Q.frac 224 10000)) (Q.frac 75 14) := by decide
+
+theorem F5 : Q.eq (Q.div (Q.sub (Q.ofInt 3) (Q.frac 29963 10000)) (Q.frac 74 10000)) (Q.frac 1 2) := by decide
+
+theorem F9 : Q.eq (Q.sub (Q.ofInt 11) (Q.mul (Q.frac 2 3) (Q.ofInt 5))) (Q.frac 23 3) ∧
+    Q.eq (Q.sub (Q.ofInt 11) (Q.mul (Q.frac 2 3) (Q.ofInt 6))) (Q.ofInt 7) := by decide
+
+theorem F10 : Q.eq (Q.div (Q.sub (Q.ofInt 1) (Q.frac 9984 10000)) (Q.frac 7 10000)) (Q.frac 16 7) := by decide
+
+theorem dark_fraction : Q.eq (Q.sub (Q.ofInt 1) (Q.frac 14 89)) (Q.frac 75 89) := by decide
+
+theorem budget : Q.eq (Q.mul (Q.frac 14 89) (Q.frac 315 1000)) (Q.frac 441 8900) ∧
+    Q.eq (Q.mul (Q.frac 75 89) (Q.frac 315 1000)) (Q.frac 189 712) ∧
+    Q.eq (Q.add (Q.add (Q.frac 441 8900) (Q.frac 189 712)) (Q.frac 685 1000)) (Q.ofInt 1) := by decide
+
+theorem higgs_quartic : Q.eq (Q.div (Q.mul (Q.frac 12520 100) (Q.frac 12520 100))
+    (Q.mul (Q.ofInt 2) (Q.mul (Q.frac 24622 100) (Q.frac 24622 100)))) (Q.frac 19593800 151560721) := by decide
+
+theorem one_sixty_eight : 8 * 7 * 3 = 168 ∧ 7 * 3 * 8 = 168 ∧ 8 * 21 = 168 ∧ 56 * 3 = 168 ∧
+    8 * 7 = 56 ∧ 7 * 3 = 21 := by decide
+
+theorem dimensions : 4 + 4 = 8 ∧ 2 + 1 + 1 = 4 := by decide
+
+theorem generations : 6 / 2 = 3 := by decide
+
+end UEF.Exact
+
+end M_Exact
+
+section M_S1
+
+namespace UEF.S1
+
+universe u
+
+theorem A1 {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] [CompleteSpace ℋ] :
+    ∃ P : ℋ, ∀ O : ℋ →L[ℂ] ℋ, inner P (O P) = (0 : ℂ) :=
+  ⟨Roots.P, Roots.A1⟩
+
+theorem one_ground (m : Global.DefectMeasure) : ∃! Ξ : Global.Defects, m.Fstar Ξ = 0 :=
+  Global.unique_ground m
+
+theorem one_ground_exact (m : Exact.Measure) (Ξ : Exact.Defects) :
+    Exact.D.IsZero (Exact.Fstar m Ξ) ↔ Exact.Zero Ξ :=
+  Exact.lemma5 m Ξ
+
+theorem A1_to_A4 {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] [CompleteSpace ℋ] {n : ℕ}
+    (history : ℕ → ℋ) (start : history 0 = Roots.P) (PD : ∃ k, ‖history k‖ = 1)
+    (Sc : (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)) (hS : ContDiff ℝ 1 Sc)
+    (conserved : ∀ a b, a ≤ b → Gauss.flux Sc a b = 0) :
+    (∀ O : ℋ →L[ℂ] ℋ, inner (Roots.P : ℋ) (O Roots.P) = (0 : ℂ)) ∧
+      (∃ k, history k = Roots.P ∧ history (k + 1) ≠ Roots.P) ∧
+      (∀ F : ℋ → ℋ, (∀ g ∈ (Roots.G : Set (ℋ →L[ℂ] ℋ)), ∀ x, F (g x) = g (F x)) →
+        ∃ k, history k = Roots.P ∧ history (k + 1) ≠ F (history k)) ∧
+      Gauss.div Sc = 0 :=
+  ⟨(Roots.roots history start PD).1, (Roots.roots history start PD).2.1,
+    (Roots.roots history start PD).2.2, Gauss.A4 Sc hS conserved⟩
+
+theorem reciprocal_existence {S : Type u} {R : Rule S → Prop} {E : Stmts S} (L : Ledger R E) :
+    Proves R E L.U ∧ Proves R L.U E ∧ (∀ φ, Th R E φ ↔ Th R L.U φ) ∧
+      (∀ φ, Th R (Th R L.U) φ ↔ Th R L.U φ) ∧ Record.ReciprocalWith (R := R) E (Th R E) ∧
+      ∀ T, Record.ReciprocalWith (R := R) E T → ∀ φ, T φ ↔ Th R E φ :=
+  Record.reciprocal_existence L
+
+theorem current_S {n : ℕ} (Sc : (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)) (hS : ContDiff ℝ 1 Sc)
+    (conserved : ∀ a b, a ≤ b → Gauss.flux Sc a b = 0) : Gauss.div Sc = 0 :=
+  Gauss.A4 Sc hS conserved
+
+inductive Category
+  | uefBearing
+  | scaffold
+
+def constitutive (derivedOrRequired : Bool) : Category :=
+  if derivedOrRequired then Category.uefBearing else Category.scaffold
+
+end UEF.S1
+
+end M_S1
