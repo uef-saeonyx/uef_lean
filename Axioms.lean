@@ -1,45 +1,86 @@
 import UEF
-import UEFReal
-import UEFRoots
-import UEFTime
-import UEFBell
-import UEFFields
-import UEFGauss
-import UEFEmergence
-import UEFStandardModel
-import UEFGolden
-import UEFDark
-import UEFGravity
-import UEFHolography
-import UEFTorus
-import UEFTunneling
-import UEFContainment
-import UEFMoral
-import UEFCycle
-import UEFCollapse
-import UEFBridges
-import UEFRiemann
-import UEFComplexity
-import UEFFluids
-import UEFGauge
-import UEFElliptic
-import UEFHodge
-import UEFPoincare
-import UEFErdos
-import UEFPredictions
-import UEFReciprocity
-import UEFGlobal
-import UEFChannels
-import UEFStone
-import UEFCh24
-import UEFCh25
-import UEFCh26
-import UEFCh27
-import UEFCh28
-import UEFCh29
-import UEFCh30
-import UEFCh31
 
+-- Section 2, the thesis and the front matter
+#print axioms UEF.G1
+#print axioms UEF.G2
+#print axioms UEF.mem_graph
+#print axioms UEF.G4
+#print axioms UEF.G4_graph
+#print axioms UEF.G5
+#print axioms UEF.G6_indices
+#print axioms UEF.G8
+#print axioms UEF.G9_row_stochastic
+#print axioms UEF.G10_linear
+#print axioms UEF.G10_graph
+#print axioms UEF.G10_matrix
+#print axioms UEF.G11
+#print axioms UEF.ext
+#print axioms UEF.sub_refl
+#print axioms UEF.sub_trans
+#print axioms UEF.L2
+#print axioms UEF.L2_unsat
+#print axioms UEF.L2_prop
+#print axioms UEF.observable_of_bounded
+#print axioms UEF.E2
+#print axioms UEF.E2_pmap
+#print axioms UEF.E3
+#print axioms UEF.E4
+#print axioms UEF.E5
+#print axioms UEF.E5_value
+#print axioms UEF.E6_norm
+#print axioms UEF.E6_neg_one
+#print axioms UEF.E6_moves
+#print axioms UEF.E7
+#print axioms UEF.E8
+#print axioms UEF.E9_normalized
+#print axioms UEF.mem_ray
+#print axioms UEF.E10_zero
+#print axioms UEF.bloch_injective
+#print axioms UEF.E10_continuum
+#print axioms UEF.E13
+#print axioms UEF.supp_compl
+#print axioms UEF.supp_compl_open
+#print axioms UEF.supp_compl_null
+#print axioms UEF.E14
+#print axioms UEF.E15
+#print axioms UEF.E15_two_values
+#print axioms UEF.E16
+#print axioms UEF.E17
+#print axioms UEF.E18
+#print axioms UEF.E19
+#print axioms UEF.E20
+#print axioms UEF.E21
+#print axioms UEF.E22
+#print axioms UEF.E27
+#print axioms UEF.E29
+#print axioms UEF.substitute
+#print axioms UEF.mono
+#print axioms UEF.E30
+#print axioms UEF.E31_G4
+#print axioms UEF.div_continuous
+#print axioms UEF.E32
+#print axioms UEF.E33
+#print axioms UEF.E34
+#print axioms UEF.E35
+#print axioms UEF.E36
+#print axioms UEF.E38
+#print axioms UEF.E52
+#print axioms UEF.E54_dim
+#print axioms UEF.E54_tangent
+#print axioms UEF.E55
+#print axioms UEF.E60
+#print axioms UEF.E67
+#print axioms UEF.prob_le_one
+#print axioms UEF.E68
+#print axioms UEF.l106
+#print axioms UEF.l133
+#print axioms UEF.l213
+#print axioms UEF.l221
+#print axioms UEF.l246
+#print axioms UEF.l249
+#print axioms UEF.l251
+
+-- the rest
 #print axioms UEF.the_one_equation
 #print axioms UEF.Reals.transport
 #print axioms UEF.Reals.proposition_8_6
@@ -209,8 +250,6 @@ import UEFCh31
 #print axioms UEF.Channels.xi6_eq_zero_iff
 #print axioms UEF.Channels.xi7sum_eq_zero_iff
 #print axioms UEF.Channels.xi7_end_state
-
--- UEFStone
 #print axioms UEF.Stone.UnitaryGroup.norm_map
 #print axioms UEF.Stone.UnitaryGroup.inv_left
 #print axioms UEF.Stone.UnitaryGroup.surjective
@@ -256,8 +295,6 @@ import UEFCh31
 #print axioms UEF.Stone.UnitaryGroup.group_unique
 #print axioms UEF.Stone.UnitaryGroup.H_unique
 #print axioms UEF.Stone.UnitaryGroup.stone
-
--- UEFCh24
 #print axioms UEF.Ch24.chapters_in_turn
 #print axioms UEF.Ch24.test1_propagates
 #print axioms UEF.Ch24.test2_propagates
@@ -302,8 +339,6 @@ import UEFCh31
 #print axioms UEF.Ch24.bridge_step
 #print axioms UEF.Ch24.theorem_24_1
 #print axioms UEF.Ch24.theorem_24_1_item5
-
--- UEFCh25
 #print axioms UEF.Ch25.statement_instance
 #print axioms UEF.Ch25.P_sub_NP
 #print axioms UEF.Ch25.P_eq_NP_of
@@ -356,8 +391,6 @@ import UEFCh31
 #print axioms UEF.Ch25.item_3_4
 #print axioms UEF.Ch25.item_8
 #print axioms UEF.Ch25.item_9
-
--- UEFCh26
 #print axioms UEF.Ch26.transport_pointwise
 #print axioms UEF.Ch26.pd_normSq
 #print axioms UEF.Ch26.ibp_div
@@ -383,8 +416,6 @@ import UEFCh31
 #print axioms UEF.Ch26.sobolev_R3
 #print axioms UEF.Ch26.serrin
 #print axioms UEF.Ch26.global_regularity
-
--- UEFCh27
 #print axioms UEF.Ch27.sgn_mul_sgn_one
 #print axioms UEF.Ch27.sgn_mul_sgn_three
 #print axioms UEF.Ch27.sgn_mul_sgn_two
@@ -410,8 +441,6 @@ import UEFCh31
 #print axioms UEF.Ch27.step12_constant
 #print axioms UEF.Ch27.step12_decay
 #print axioms UEF.Ch27.steps14_15
-
--- UEFCh28
 #print axioms UEF.Ch28.lemma_1_1
 #print axioms UEF.Ch28.step1
 #print axioms UEF.Ch28.step2
@@ -448,8 +477,6 @@ import UEFCh31
 #print axioms UEF.Ch28.unitarity_line
 #print axioms UEF.Ch28.theorem_xi4_5_spectral
 #print axioms UEF.Ch28.theorem_xi4_5
-
--- UEFCh29
 #print axioms UEF.Ch29.step3
 #print axioms UEF.Ch29.step5
 #print axioms UEF.Ch29.step6
@@ -461,8 +488,6 @@ import UEFCh31
 #print axioms UEF.Ch29.step9_collapse
 #print axioms UEF.Ch29.step9_rank
 #print axioms UEF.Ch29.step10
-
--- UEFCh30
 #print axioms UEF.Ch30.step3
 #print axioms UEF.Ch30.step4_complement
 #print axioms UEF.Ch30.step4_split
@@ -471,8 +496,6 @@ import UEFCh31
 #print axioms UEF.Ch30.step10
 #print axioms UEF.Ch30.step5
 #print axioms UEF.Ch30.step5_unimodular
-
--- UEFCh31
 #print axioms UEF.Ch31.channel_forms
 #print axioms UEF.Ch31.ric_bound
 #print axioms UEF.Ch31.scalar_evolution
@@ -482,3 +505,75 @@ import UEFCh31
 #print axioms UEF.Ch31.surgery_count
 #print axioms UEF.Ch31.end_state
 #print axioms UEF.Ch31.reassembly
+#print axioms UEF.Record.thesis_formal
+#print axioms UEF.Record.Th_is_derivable
+#print axioms UEF.Record.Th_closure
+#print axioms UEF.Record.proves_iff
+#print axioms UEF.Record.theory_iff
+#print axioms UEF.Record.ledger
+#print axioms UEF.Record.noncontradiction
+#print axioms UEF.Record.P_def
+#print axioms UEF.Record.OP
+#print axioms UEF.Record.expectation_at_P
+#print axioms UEF.Record.A1
+#print axioms UEF.Record.differentiation_contradiction
+#print axioms UEF.Record.A2
+#print axioms UEF.Record.symmetry_preservation
+#print axioms UEF.Record.variance_positive
+#print axioms UEF.Record.not_computable
+#print axioms UEF.Record.A1_A2_A3
+#print axioms UEF.Record.local_conservation
+#print axioms UEF.Record.divergence_box
+#print axioms UEF.Record.A4
+#print axioms UEF.Record.product_metric
+#print axioms UEF.Record.dim_M
+#print axioms UEF.Record.dim_M'
+#print axioms UEF.Record.seven_fields
+#print axioms UEF.Record.action_def
+#print axioms UEF.Record.lagrangian
+#print axioms UEF.Record.mass_matrix
+#print axioms UEF.Record.multiplier
+#print axioms UEF.Record.multiplier_div
+#print axioms UEF.Record.multiplier_Ξ
+#print axioms UEF.Record.defect_vector
+#print axioms UEF.Record.global_defect
+#print axioms UEF.Record.zero_max
+#print axioms UEF.Record.not_invariant
+#print axioms UEF.Record.solve
+#print axioms UEF.Record.weight
+#print axioms UEF.Record.composition
+#print axioms UEF.Record.product_exp
+#print axioms UEF.Record.K7_closure
+#print axioms UEF.Record.K7_integrated
+#print axioms UEF.Record.all_seven
+#print axioms UEF.Record.kernel_nonempty
+#print axioms UEF.Record.VK_def
+#print axioms UEF.Record.VK_nonneg
+#print axioms UEF.Record.dVK
+#print axioms UEF.Record.approach
+#print axioms UEF.Record.equal_channels
+#print axioms UEF.Record.one_open
+#print axioms UEF.Record.mode_expansion
+#print axioms UEF.Record.mode_orthogonality
+#print axioms UEF.Record.truncation
+#print axioms UEF.Record.zero_mode_def
+#print axioms UEF.Record.fibre_action
+#print axioms UEF.Record.newton
+#print axioms UEF.Record.einstein_coefficient
+#print axioms UEF.Record.section_def
+#print axioms UEF.Record.projection_section
+#print axioms UEF.Record.reduction
+#print axioms UEF.Record.self_similar
+#print axioms UEF.Record.boundary
+#print axioms UEF.Record.cycle_return
+#print axioms UEF.Record.deductive_reciprocity
+#print axioms UEF.Record.mutual_derivability
+#print axioms UEF.Record.common_substrate
+#print axioms UEF.Record.cross_domain
+#print axioms UEF.Record.forward
+#print axioms UEF.Record.reverse
+#print axioms UEF.Record.reciprocity_
+#print axioms UEF.Record.fixed_point
+#print axioms UEF.Record.uniqueness
+#print axioms UEF.Record.rigidity
+#print axioms UEF.Record.complete_result
