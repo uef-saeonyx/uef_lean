@@ -7,7 +7,7 @@ authors:
     affiliation: "Institute for Higher Thinking"
 date-released: 2026-11-25
 version: "1.0.0"
-repository-code: "https://github.com/jake137731/uef-lean"
+repository-code: "https://github.com/uef-saeonyx/uef_lean"
 keywords:
   - lean4
   - mathlib
