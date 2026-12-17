@@ -34,3 +34,7 @@ import UEF
 ## Citation
 
 Please use the metadata in [`CITATION.cff`](CITATION.cff) when citing or referencing this formalization.
+
+## License
+
+The BSD-3-Clause license in [`LICENSE`](LICENSE) applies only to Lean source code authored in this repository. It does not cover third-party materials or other works.
