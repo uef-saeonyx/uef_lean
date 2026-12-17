@@ -4,7 +4,7 @@ This repository is a Lean 4 formalization of the Unified Existence Framework (UE
 
 ## Source materials
 
-The PDFs and Z3 SMT-verification materials formalized in this project are archived at [Zenodo](https://doi.org/10.5281/zenodo.24210761). This DOI refers to those source materials, not a release of this repository’s Lean code.
+The PDFs and Z3 SMT-verification materials formalized in this project are archived at [Zenodo](https://doi.org/10.5281/zenodo.24210761). This DOI refers to those source materials, not a release of this repository's Lean code.
 
 ## Project layout
 
