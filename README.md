@@ -2,6 +2,10 @@
 
 This repository is a Lean 4 formalization of the Unified Existence Framework (UEF), built on Mathlib. The project includes a core library and a collection of companion files covering mathematical foundations and topics such as geometry, physics, computation, and number theory.
 
+## Source materials
+
+The PDFs and Z3 SMT-verification materials formalized in this project are archived at [Zenodo](https://doi.org/10.5281/zenodo.24210761). This DOI refers to those source materials, not a release of this repository’s Lean code.
+
 ## Project layout
 
 - `UEF.lean` is the library entry point and default Lake target.
