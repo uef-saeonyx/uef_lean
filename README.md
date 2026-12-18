@@ -2,6 +2,8 @@
 
 This repository is a Lean 4 formalization of the Unified Existence Framework (UEF), built on Mathlib. The project includes a core library and a collection of companion files covering mathematical foundations and topics such as geometry, physics, computation, and number theory.
 
+This is the Mathlib-backed Lake package. The separate [`_lean` repository](https://github.com/uef-saeonyx/_lean) contains a standalone Lean-core-only development; the two repositories have different source files and Lean toolchain versions.
+
 ## Source materials
 
 The PDFs and Z3 SMT-verification materials formalized in this project are archived at [Zenodo](https://doi.org/10.5281/zenodo.24210761). This DOI refers to those source materials, not a release of this repository's Lean code.
@@ -22,6 +24,8 @@ lake exe cache get
 lake build
 lake env lean Axioms.lean
 ```
+
+The `Check the UEF in Lean` workflow runs these checks on pushes to `main` and can also be started manually. Its build log is retained as a workflow artifact.
 
 To use the library from another Lean file:
 
